@@ -1,5 +1,6 @@
 
 import csv
+from app.services.transaction_validator import validate_transaction
 
 REQUIRED_COLUMNS = {
     "transaction_id",
@@ -22,9 +23,7 @@ def read_transactions(file_path):
         for row in reader:
             transactions.append(row)
 
-    return transactions
-
-
+    return process_transactions(transactions)
 
 
 def validate_headers(headers):
@@ -37,19 +36,25 @@ def validate_headers(headers):
         raise ValueError(
             f"Missing required columns: {', '.join(sorted(missing_columns))}"
         )
- 
 
+
+def process_transactions(transactions):
+    result = []
+
+    for transaction in transactions:
+        errors = validate_transaction(transaction)
+
+        result.append({
+            "transaction": transaction,
+            "errors": errors
+        })
+
+    return result
 
 
 if __name__ == "__main__":
-    result = read_transactions("../../sample_data/payments.csv")
-    headers = [
-    "transaction_id",
-    "transaction_date",
-    "amount",
-    "currency",
-    "status",
-]
+    result = read_transactions("sample_data/payments.csv")
 
-    validate_headers(headers)
-    print("Headers are valid!")
+    for item in result:
+        print("\nTransaction:", item["transaction"])
+        print("Errors:", item["errors"])
