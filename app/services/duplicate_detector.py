@@ -7,7 +7,9 @@ def detect_duplicates(transactions):
         errors = item["errors"].copy()
 
         transaction_id = transaction.get("transaction_id")
-        if(transaction_id not in seen_transaction_ids):
+        if not transaction_id:
+            pass
+        elif(transaction_id not in seen_transaction_ids):
             seen_transaction_ids.add(transaction_id)
         else:
             errors.append(f"{transaction_id}: Duplicate transaction ID")

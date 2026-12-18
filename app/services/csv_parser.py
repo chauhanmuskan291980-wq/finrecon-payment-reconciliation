@@ -1,7 +1,7 @@
 
 import csv
 from app.services.transaction_validator import validate_transaction
-
+from app.services.duplicate_detector import detect_duplicates
 REQUIRED_COLUMNS = {
     "transaction_id",
     "transaction_date",
@@ -23,7 +23,7 @@ def read_transactions(file_path):
         for row in reader:
             transactions.append(row)
 
-    return process_transactions(transactions)
+    return detect_duplicates(process_transactions(transactions))
 
 
 def validate_headers(headers):
