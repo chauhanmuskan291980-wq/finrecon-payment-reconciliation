@@ -13,8 +13,15 @@ from uuid import UUID
 
 from app.models.reconciliation_run import ReconciliationRun
 from app.models.transaction import Transaction
+
+import logging
+from fastapi import Query
+
 router = APIRouter(prefix="/reconciliations", tags=["Reconciliations"])
 
+logger = logging.getLogger(__name__)
+
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 @router.post("/upload")
 async def upload_csv(
@@ -28,7 +35,19 @@ async def upload_csv(
         )
 
     try:
-        content = await file.read()
+        content = await file.read(MAX_FILE_SIZE + 1)
+
+        if not content:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded CSV file is empty."
+            )
+
+        if len(content) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail="File size exceeds the 5 MB limit."
+            )
         decoded_content = content.decode("utf-8-sig")
 
         import csv
