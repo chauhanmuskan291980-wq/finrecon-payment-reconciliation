@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from app.api.reconciliation import router as reconciliation_router
 
 app = FastAPI(
     title="FinRecon",
@@ -14,3 +15,6 @@ def health_check():
         "status": "healthy",
         "application": "FinRecon"
     }
+
+
+app.include_router(reconciliation_router)
