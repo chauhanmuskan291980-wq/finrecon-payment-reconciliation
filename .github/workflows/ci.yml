@@ -12,6 +12,24 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: finrecon
+          POSTGRES_PASSWORD: finrecon_test_password
+          POSTGRES_DB: finrecon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U finrecon -d finrecon_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://finrecon:finrecon_test_password@localhost:5432/finrecon_test
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,10 +44,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Initialize database tables
+        run: python -m app.database.init_db
+
       - name: Run automated tests
-        run: |
-          python -m pytest -v
+        run: python -m pytest -v
 
       - name: Build Docker image
-        run: |
-          docker build -t finrecon-api:ci .
+        run: docker build -t finrecon-api:ci .
