@@ -3,7 +3,7 @@ from sqlalchemy import text
 from app.database.base import Base
 from app.database.connection import engine
 from app.models.reconciliation_run import ReconciliationRun
-
+from app.models.transaction import Transaction
 
 def create_tables():
     Base.metadata.create_all(bind=engine)
