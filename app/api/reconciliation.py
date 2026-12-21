@@ -9,7 +9,10 @@ from app.services.csv_parser import process_transactions
 from app.services.reconciliation import calculate_reconciliation
 from app.services.persistence import save_reconciliation
 
+from uuid import UUID
 
+from app.models.reconciliation_run import ReconciliationRun
+from app.models.transaction import Transaction
 router = APIRouter(prefix="/reconciliations", tags=["Reconciliations"])
 
 
@@ -83,3 +86,90 @@ async def upload_csv(
             status_code=500,
             detail="An unexpected error occurred while processing the CSV."
         )
+
+
+
+
+@router.get("/")
+def get_reconciliations(
+    db: Session = Depends(get_db)
+):
+    runs = (
+        db.query(ReconciliationRun)
+        .order_by(ReconciliationRun.created_at.desc())
+        .all()
+    )
+
+    return runs
+
+
+@router.get("/{run_id}")
+def get_reconciliation(
+    run_id: UUID,
+    db: Session = Depends(get_db)
+):
+    run = db.query(ReconciliationRun).filter(
+        ReconciliationRun.id == run_id
+    ).first()
+
+    if not run:
+        raise HTTPException(
+            status_code=404,
+            detail="Reconciliation run not found."
+        )
+
+    return run
+
+
+
+@router.get("/{run_id}/transactions")
+def get_reconciliation_transactions(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    limit: int = 100,
+    offset: int = 0
+):
+    # Check whether reconciliation run exists
+    run = db.query(ReconciliationRun).filter(
+        ReconciliationRun.id == run_id
+    ).first()
+
+    if not run:
+        raise HTTPException(
+            status_code=404,
+            detail="Reconciliation run not found."
+        )
+
+    # Retrieve transactions belonging to this run
+    transactions = (
+        db.query(Transaction)
+        .filter(
+            Transaction.reconciliation_run_id == run_id
+        )
+        .order_by(Transaction.transaction_id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    return {
+        "reconciliation_id": str(run_id),
+        "total_transactions": run.total_transactions,
+        "returned_transactions": len(transactions),
+        "transactions": [
+            {
+                "id": str(item.id),
+                "transaction_id": item.transaction_id,
+                "transaction_date": item.transaction_date,
+                "amount": item.amount,
+                "currency": item.currency,
+                "status": item.status,
+                "refund_amount": item.refund_amount,
+                "fee": item.fee,
+                "is_valid": item.is_valid,
+                "is_duplicate": item.is_duplicate,
+                "errors": item.errors
+            }
+            for item in transactions
+        ]
+    }
