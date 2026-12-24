@@ -464,15 +464,15 @@ The project is being developed incrementally.
 - [x] Individual transaction validation.
 - [x] Duplicate transaction detection.
 - [x] Initial financial reconciliation calculations.
-- [ ] Automated service-level tests.
-- [ ] PostgreSQL database integration.
-- [ ] Database models and transaction persistence.
-- [ ] REST API for CSV uploads.
-- [ ] Reconciliation report endpoints.
-- [ ] Structured logging and exception handling.
-- [ ] Docker containerization.
-- [ ] CI/CD pipeline.
-- [ ] Deployment and monitoring.
+- [x] Automated service-level tests.
+- [x] PostgreSQL database integration.
+- [x] Database models and transaction persistence.
+- [x] REST API for CSV uploads.
+- [x] Reconciliation report endpoints.
+- [x] Structured logging and exception handling.
+- [x] Docker containerization.
+- [x] CI/CD pipeline.
+- [x] Deployment and monitoring.
 
 ## Future Enhancements
 
